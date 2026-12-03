@@ -1,0 +1,26 @@
+{
+  "name": "airoute-content-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AIROUTE 콘텐츠 자동화 상시 워커 — restart_jobs 큐를 폴링해 TTS → 자막 정렬 → Remotion 렌더 → R2 업로드를 수행한다. Railway/Fly.io에 1개 프로세스로 배포한다.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@remotion/bundler": "^4.0.547",
+    "@remotion/renderer": "^4.0.547",
+    "@supabase/supabase-js": "^2.86.2",
+    "dotenv": "^16.4.7",
+    "remotion": "^4.0.547",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

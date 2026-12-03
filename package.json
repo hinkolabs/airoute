@@ -13,15 +13,23 @@
     "check:guides:quality": "tsx scripts/check-guides-quality-gate.ts",
     "print:guides:quality-backfill": "tsx scripts/print-guides-quality-backfill-sql.ts",
     "check:guides:autopublish": "tsx scripts/check-guides-autopublish-e2e.ts https://airoute.com",
-    "check:demo:runtime": "tsx scripts/check-demo-runtime.ts"
+    "check:demo:runtime": "tsx scripts/check-demo-runtime.ts",
+    "check:rls": "node scripts/verify-rls.mjs",
+    "apply:restart-migrations": "node scripts/apply-restart-migrations.mjs",
+    "apply:restart-content-studio-migration": "node scripts/apply-restart-content-studio-migration.mjs",
+    "pilot:restart-studio": "tsx scripts/restart-studio-pilot-check.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/s3-request-presigner": "^3.1179.0",
+    "@remotion/player": "^4.0.547",
     "@resvg/resvg-js": "^2.6.2",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.86.2",
     "@types/pdf-parse": "^1.1.5",
     "clsx": "^2.1.1",
     "heic-convert": "^2.1.0",
+    "jszip": "^3.10.2",
     "lucide-react": "^0.556.0",
     "next": "16.0.10",
     "openai": "^6.15.0",
@@ -30,10 +38,12 @@
     "react-dom": "19.2.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
+    "remotion": "^4.0.547",
     "resend": "^6.9.3",
     "satori": "^0.26.0",
     "stripe": "^20.1.0",
-    "tailwind-merge": "^3.4.0"
+    "tailwind-merge": "^3.4.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@fontsource/noto-sans-kr": "^5.2.9",
