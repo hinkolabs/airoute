@@ -5,12 +5,13 @@
  *경로(../../../src)로 접근 가능하다 — worker/README.md "코드 공유 전략" 참고.
  */
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
 import type { StoryboardProps } from "../../../src/lib/restart/video/schema";
 import { config } from "../config";
 
-const REPO_SRC = path.resolve(__dirname, "../../../src");
+const REPO_SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../src");
 const REMOTION_ENTRY = path.join(REPO_SRC, "remotion", "index.ts");
 
 export type CompositionId = "info-short" | "review-short";

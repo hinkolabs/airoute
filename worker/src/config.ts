@@ -9,9 +9,11 @@
  * 무시되고, 대시보드에 입력한 환경 변수(process.env)가 그대로 쓰인다.
  */
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 
-dotenv.config({ path: path.resolve(__dirname, "../../.env.local") });
+const here = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(here, "../../.env.local") });
 
 function required(name: string): string {
   const value = process.env[name];

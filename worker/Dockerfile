@@ -13,19 +13,13 @@
 # /app/node_modules 에는 src/remotion, src/lib/restart/video 가 직접 import
 # 하는 패키지만 둔다. 레포 루트 npm ci(Next.js 전체)는 Railway 빌더 메모리를
 # 넘겨 exit 137 로 죽는다.
+#
+# 단일 스테이지로 순서대로 빌드한다. 멀티 스테이지는 apt와 npm ci 두 개가
+# 동시에 돌아 빌더 메모리 한도를 넘기고, 한 스테이지가 죽으면 나머지가
+# "context canceled"로 끊겨 실제 원인이 가려진다.
 # =====================================================================
 
-FROM node:20-bookworm-slim AS deps-root
-WORKDIR /app
-COPY worker/runtime-deps/package.json worker/runtime-deps/package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund
-
-FROM node:20-bookworm-slim AS deps-worker
-WORKDIR /app/worker
-COPY worker/package.json worker/package-lock.json ./
-RUN npm ci --omit=dev
-
-FROM node:20-bookworm-slim AS runtime
+FROM node:20-bookworm-slim
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Chromium(Remotion 헤드리스 렌더용) + FFmpeg(인코딩/먹싱) + 한글 폰트
@@ -58,16 +52,21 @@ ENV CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium
 ENV NODE_ENV=production
 
 WORKDIR /app
-COPY --from=deps-root /app/node_modules ./node_modules
-COPY --from=deps-worker /app/worker/node_modules ./worker/node_modules
+COPY worker/runtime-deps/package.json worker/runtime-deps/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 
+WORKDIR /app/worker
+COPY worker/package.json worker/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
+
+WORKDIR /app
 # 워커가 상대 경로로 import하는 Next.js 레포 소스(템플릿 + 공유 스키마/유틸).
 COPY src/remotion ./src/remotion
 COPY src/lib/restart/video ./src/lib/restart/video
 
 # 워커 자체 소스.
-COPY worker/package.json worker/tsconfig.json ./worker/
+COPY worker/tsconfig.json ./worker/
 COPY worker/src ./worker/src
 
 WORKDIR /app/worker
-CMD ["node", "node_modules/.bin/tsx", "src/index.ts"]
+CMD ["node", "node_modules/tsx/dist/cli.mjs", "src/index.ts"]
