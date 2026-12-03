@@ -19,7 +19,8 @@
 # "context canceled"로 끊겨 실제 원인이 가려진다.
 # =====================================================================
 
-FROM node:20-bookworm-slim
+# @supabase/supabase-js 2.119+ 는 Node 22 이상을 요구한다.
+FROM node:22-bookworm-slim
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Chromium(Remotion 헤드리스 렌더용) + FFmpeg(인코딩/먹싱) + 한글 폰트
@@ -55,9 +56,12 @@ WORKDIR /app
 COPY worker/runtime-deps/package.json worker/runtime-deps/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 
+# npm ci 대신 npm install: Windows에서 만든 lockfile에는 Linux 전용 optional
+# 의존성(@emnapi/*)이 빠져 npm ci가 "lock file not in sync"로 실패한다.
+# 버전은 lockfile 범위 안에서 그대로 고정된다.
 WORKDIR /app/worker
 COPY worker/package.json worker/package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund
+RUN npm install --omit=dev --no-audit --no-fund
 
 WORKDIR /app
 # 워커가 상대 경로로 import하는 Next.js 레포 소스(템플릿 + 공유 스키마/유틸).
