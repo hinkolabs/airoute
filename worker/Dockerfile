@@ -10,18 +10,15 @@
 #   cd c:\dev\airoute
 #   docker build -f worker/Dockerfile -t airoute-content-worker .
 #
-# 알려진 트레이드오프: 레포 루트 package.json(Next.js 전체 의존성)을 그대로
-# npm ci 하므로 이미지가 가볍지 않다(openai/stripe/apify 등 워커가 쓰지
-# 않는 패키지도 함께 설치됨). 코드 공유(템플릿 버전 고정) 이점이 이미지
-# 크기보다 중요하다고 판단해 v1은 이 방식으로 간다 — 추후 src/remotion +
-# src/lib/restart/video만 뽑아낸 별도 패키지로 분리하는 최적화는 2단계
-# 이후 트래픽이 늘면 고려한다.
+# /app/node_modules 에는 src/remotion, src/lib/restart/video 가 직접 import
+# 하는 패키지만 둔다. 레포 루트 npm ci(Next.js 전체)는 Railway 빌더 메모리를
+# 넘겨 exit 137 로 죽는다.
 # =====================================================================
 
 FROM node:20-bookworm-slim AS deps-root
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+COPY worker/runtime-deps/package.json worker/runtime-deps/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 
 FROM node:20-bookworm-slim AS deps-worker
 WORKDIR /app/worker

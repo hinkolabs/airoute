@@ -1,0 +1,13 @@
+{
+  "name": "airoute-worker-runtime-deps",
+  "private": true,
+  "description": "Packages imported by src/remotion and src/lib/restart/video when the worker runs them from /app. The full Next.js tree is intentionally not installed here; that npm ci OOMs the Railway builder.",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/s3-request-presigner": "^3.1179.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "^4.0.547",
+    "zod": "^4.6.7"
+  }
+}
