@@ -1,0 +1,7 @@
+# Railway는 이 파일이 없으면 레포 루트의 Next.js 앱으로 보고 `npm run build`를 실행한다.
+# 워커는 상시 프로세스라 루트 컨텍스트에서 worker/Dockerfile로 빌드해야 한다.
+# Root Directory를 worker로 바꾸면 안 된다. Dockerfile이 상위 package.json과 src/를 복사한다.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "worker/Dockerfile"
